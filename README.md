@@ -104,7 +104,7 @@ pnpm install
 pnpm dev
 ```
 
-开发服务器使用 `/mediapipe-cn/` 作为基础路径，默认地址为 `http://localhost:5173/mediapipe-cn/`。
+开发服务器使用根路径，默认地址为 `http://localhost:5173/`。
 
 其他命令：
 
@@ -130,13 +130,13 @@ pnpm preview     # 预览生产构建
 1. **build**：检出代码，安装 pnpm 与 `.nvmrc` 指定的 Node.js，带 pnpm 缓存执行 `pnpm install --frozen-lockfile` 与 `pnpm build`，随后配置 Pages 并上传 `dist` 产物。
 2. **deploy**：依赖 build，在 `github-pages` 环境中只执行 `actions/deploy-pages`。
 
-GitHub Pages 的来源设置为 **GitHub Actions**，站点使用 Pages 默认地址：
+GitHub Pages 的来源设置为 **GitHub Actions**，站点使用自定义域名并强制 HTTPS：
 
 ```text
-https://bbylw.github.io/mediapipe-cn/
+https://mediapipe.ndjp.net/
 ```
 
-项目没有 CNAME，也没有配置自定义域名。
+自定义域名记录在 `public/CNAME`，构建后会出现在 `dist/CNAME` 并随 Pages 产物发布。`https://bbylw.github.io/mediapipe-cn/` 会重定向到自定义域名。
 
 ## 目录结构
 
@@ -144,9 +144,12 @@ https://bbylw.github.io/mediapipe-cn/
 .
 ├── .github/workflows/deploy.yml
 ├── public/
+│   ├── CNAME
 │   ├── favicon.svg
 │   ├── models/pose_landmarker_lite.task
-│   └── sample-pose.jpg
+│   ├── robots.txt
+│   ├── sample-pose.jpg
+│   └── sitemap.xml
 ├── src/
 │   ├── data.ts          # 任务分类与 solution 数据
 │   ├── demo.ts          # 摄像头、图片与姿态推理
