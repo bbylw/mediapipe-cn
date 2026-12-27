@@ -213,6 +213,10 @@ export class PoseDemo {
 
   public autostart() {
     if (this.userInitiated || this.mode !== "idle" || this.task || this.loadPromise) return;
+    if (!hasWebGL()) {
+      this.setStatus("未检测到 WebGL 加速 · 可开启浏览器硬件加速后运行示例");
+      return;
+    }
     const connection = (
       navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
     ).connection;
@@ -364,10 +368,9 @@ export class PoseDemo {
     if (!hasWebGL()) {
       throw new DemoError(
         "WEBGL_UNAVAILABLE",
-        "需要 WebAssembly 与 WebGL。请开启浏览器硬件加速，或改用最新版 Chrome、Edge、Safari 或 Firefox 后再试。",
+        "MediaPipe 的 CPU 与 GPU 推理都需要通过 WebGL 传输图像纹理。请在浏览器设置中开启「使用硬件加速」，或换用最新版 Chrome、Edge、Safari、Firefox 后刷新重试。",
       );
     }
-
     const module = await import("@mediapipe/tasks-vision");
     const wasmBytes = await fetchWithProgress(wasmBinaryUrl, WASM_BYTES, (loaded, total) => {
       const percent = total ? (loaded / total) * 72 : 0;
@@ -430,10 +433,10 @@ export class PoseDemo {
     const message =
       error instanceof DemoError
         ? error.message
-        : "推理运行时未能启动。请刷新页面，或换用支持 WebAssembly 与 WebGL 的浏览器。";
+        : "推理运行时未能启动。请检查网络连接或稍后重试；若问题持续，请换用最新版 Chrome、Edge、Safari 或 Firefox。";
     this.showNotice({
       code,
-      title: code === "WEBGL_UNAVAILABLE" ? "浏览器无法启动推理" : "推理运行时未能启动",
+      title: code === "WEBGL_UNAVAILABLE" ? "需要开启硬件加速（WebGL）" : "推理运行时未能启动",
       text: message,
       alt: { label: "关闭提示", action: () => this.hideNotice() },
     });
@@ -697,6 +700,17 @@ export class PoseDemo {
       this.currentImage = null;
       this.lastResult = null;
       this.clearCanvas();
+      if (auto) {
+        this.hideLoading();
+        this.hideNotice();
+        this.showIdle(true);
+        this.setHud("STANDBY");
+        this.resetStats();
+        this.setStatus("自动示例未启动 · 点击「运行示例帧」手动体验");
+        this.emitState("idle");
+        console.warn("Auto sample inference unavailable.", error);
+        return;
+      }
       this.showIdle(true);
       if (error instanceof DemoError && error.code === "IMAGE_DECODE_FAILED") {
         this.showNotice({

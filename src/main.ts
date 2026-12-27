@@ -372,6 +372,7 @@ function updateConfidence() {
   const value = Number(confidence.value) / 100;
   confidenceOut.textContent = value.toFixed(2);
   bench.style.setProperty("--confidence", String(value));
+  confidence.style.setProperty("--p", `${Number(confidence.value)}%`);
 }
 
 confidence.addEventListener("input", updateConfidence);
