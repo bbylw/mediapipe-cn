@@ -306,6 +306,10 @@ export class PoseDemo {
     this.noticeAltAction = null;
     const live = this.hudMode.closest(".stage__live");
     live?.classList.remove("is-error");
+    if (this.mode === "idle" && !this.currentImage) {
+      this.showIdle(true);
+      this.setHud("STANDBY");
+    }
   }
 
   private async ensureTask(): Promise<PoseLandmarker> {

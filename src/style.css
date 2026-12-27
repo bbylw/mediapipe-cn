@@ -170,6 +170,7 @@ section {
   position: sticky;
   top: 0;
   z-index: 100;
+  background: var(--paper);
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   border-bottom: 1px solid transparent;
   backdrop-filter: blur(14px) saturate(120%);
@@ -415,6 +416,28 @@ section {
   min-height: 38px;
   padding: 8px 14px;
   font-size: 0.8rem;
+}
+
+.btn:focus-visible {
+  outline-color: var(--ink);
+}
+
+.demo .btn:focus-visible,
+.studio .btn:focus-visible {
+  outline-color: var(--paper);
+}
+
+.site-nav a:focus-visible,
+.code-tab:focus-visible {
+  outline-color: var(--ink);
+}
+
+.copy-btn:focus-visible {
+  outline-color: var(--lime);
+}
+
+.skip-link:focus-visible {
+  outline-color: var(--ink);
 }
 
 .link-inline,
@@ -1071,7 +1094,7 @@ section {
 
 .stage__idle-text {
   margin-top: 5px;
-  color: rgba(243, 240, 230, 0.42);
+  color: rgba(243, 240, 230, 0.56);
   font-size: 0.72rem;
   font-family: var(--font-mono);
   letter-spacing: 0.04em;
@@ -1156,7 +1179,7 @@ section {
 }
 
 .stage__loading-detail {
-  color: rgba(243, 240, 230, 0.48);
+  color: rgba(243, 240, 230, 0.58);
   font-size: 0.56rem;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
@@ -1164,7 +1187,7 @@ section {
 
 .stage__loading-note {
   max-width: 34ch;
-  color: rgba(243, 240, 230, 0.3);
+  color: rgba(243, 240, 230, 0.52);
   font-size: 0.66rem;
   line-height: 1.6;
 }
@@ -1232,7 +1255,7 @@ section {
 
 .stage-actions__hint {
   margin: 0 0 0 auto;
-  color: rgba(243, 240, 230, 0.42);
+  color: rgba(243, 240, 230, 0.56);
   font-size: 0.56rem;
   letter-spacing: 0.04em;
   text-align: right;
@@ -1261,7 +1284,7 @@ section {
   font-family: var(--font-mono);
   font-size: 0.56rem;
   letter-spacing: 0.08em;
-  color: rgba(243, 240, 230, 0.42);
+  color: rgba(243, 240, 230, 0.56);
   text-transform: uppercase;
 }
 
@@ -1294,7 +1317,7 @@ section {
 
 .readout span {
   display: block;
-  color: rgba(243, 240, 230, 0.38);
+  color: rgba(243, 240, 230, 0.54);
   font-size: 0.5rem;
   letter-spacing: 0.1em;
 }
@@ -1321,7 +1344,7 @@ section {
 
 .demo__hint {
   margin-top: 16px;
-  color: rgba(243, 240, 230, 0.34);
+  color: rgba(243, 240, 230, 0.54);
   font-size: 0.7rem;
   line-height: 1.65;
 }
@@ -1725,7 +1748,7 @@ section {
   position: absolute;
   top: 50%;
   left: 14px;
-  color: rgba(243, 240, 230, 0.28);
+  color: rgba(243, 240, 230, 0.46);
   font-size: 0.44rem;
   letter-spacing: 0.1em;
   white-space: nowrap;
@@ -1757,7 +1780,7 @@ section {
 }
 
 .graph__calc > span:last-child {
-  color: rgba(243, 240, 230, 0.45);
+  color: rgba(243, 240, 230, 0.56);
   font-size: 0.46rem;
   letter-spacing: 0.04em;
   text-transform: none;
@@ -2009,7 +2032,7 @@ section {
   gap: 16px;
   padding: 11px 18px;
   border-bottom: 1px solid var(--dark-line);
-  color: rgba(243, 240, 230, 0.42);
+  color: rgba(243, 240, 230, 0.56);
   font-size: 0.52rem;
 }
 
@@ -2141,7 +2164,7 @@ section {
   justify-content: space-between;
   gap: 12px 24px;
   padding-top: 20px;
-  color: rgba(243, 240, 230, 0.34);
+  color: rgba(243, 240, 230, 0.54);
   font-size: 0.7rem;
 }
 
