@@ -1162,6 +1162,13 @@ section {
   font-variant-numeric: tabular-nums;
 }
 
+.stage__loading-note {
+  max-width: 34ch;
+  color: rgba(243, 240, 230, 0.3);
+  font-size: 0.66rem;
+  line-height: 1.6;
+}
+
 .stage__notice {
   position: absolute;
   inset: 0;

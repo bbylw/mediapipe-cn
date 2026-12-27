@@ -9,6 +9,8 @@ import { poseConnections } from "./pose-data";
 
 const MODEL_URL = `${import.meta.env.BASE_URL}models/pose_landmarker_lite.task`;
 const SAMPLE_URL = `${import.meta.env.BASE_URL}sample-pose.jpg`;
+const WASM_BYTES = 13_793_926;
+const MODEL_BYTES = 5_777_746;
 const LIME = "#c7f24a";
 
 type Mode = "idle" | "camera" | "image";
@@ -37,16 +39,18 @@ function formatMb(bytes: number): string {
 
 async function fetchWithProgress(
   url: string,
+  expectedBytes: number,
   onProgress: (loaded: number, total: number) => void,
 ): Promise<Uint8Array> {
   const response = await fetch(url);
   if (!response.ok) {
     throw new DemoError("ASSET_FETCH_FAILED", `资源载入失败（HTTP ${response.status}）`);
   }
-  const total = Number(response.headers.get("content-length")) || 0;
+  const headerTotal = Number(response.headers.get("content-length")) || 0;
+  const total = Math.max(headerTotal, expectedBytes);
   if (!response.body) {
     const bytes = new Uint8Array(await response.arrayBuffer());
-    onProgress(bytes.byteLength, total || bytes.byteLength);
+    onProgress(bytes.byteLength, Math.max(total, bytes.byteLength));
     return bytes;
   }
 
@@ -59,7 +63,7 @@ async function fetchWithProgress(
     if (value) {
       chunks.push(value);
       loaded += value.byteLength;
-      onProgress(loaded, total);
+      onProgress(loaded, Math.max(total, loaded));
     }
   }
 
@@ -325,7 +329,7 @@ export class PoseDemo {
     }
 
     const module = await import("@mediapipe/tasks-vision");
-    const wasmBytes = await fetchWithProgress(wasmBinaryUrl, (loaded, total) => {
+    const wasmBytes = await fetchWithProgress(wasmBinaryUrl, WASM_BYTES, (loaded, total) => {
       const percent = total ? (loaded / total) * 72 : 0;
       this.setLoading(
         "载入视觉运行时",
@@ -338,7 +342,7 @@ export class PoseDemo {
       new Blob([wasmBytes as BlobPart], { type: "application/wasm" }),
     );
     try {
-      const modelBytes = await fetchWithProgress(MODEL_URL, (loaded, total) => {
+      const modelBytes = await fetchWithProgress(MODEL_URL, MODEL_BYTES, (loaded, total) => {
         const percent = total ? 72 + (loaded / total) * 28 : 72;
         this.setLoading(
           "载入姿态模型",
