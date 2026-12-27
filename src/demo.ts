@@ -11,7 +11,8 @@ const MODEL_URL = `${import.meta.env.BASE_URL}models/pose_landmarker_lite.task`;
 const SAMPLE_URL = `${import.meta.env.BASE_URL}sample-pose.jpg`;
 const WASM_BYTES = 13_793_926;
 const MODEL_BYTES = 5_777_746;
-const LIME = "#c7f24a";
+const LIME = "#d9ff62";
+const SIGNAL = "rgba(99, 240, 227, 0.9)";
 
 type Mode = "idle" | "camera" | "image";
 type Delegate = "GPU" | "CPU";
@@ -139,6 +140,9 @@ export class PoseDemo {
   private lastProgress = -1;
   private noticeRetryAction: (() => void) | null = null;
   private noticeAltAction: (() => void) | null = null;
+  private userInitiated = false;
+  private actionToken = 0;
+  private stageVisible = true;
 
   constructor() {
     const ctx = this.canvas.getContext("2d");
@@ -149,19 +153,11 @@ export class PoseDemo {
     this.video.playsInline = true;
     this.video.autoplay = true;
 
-    this.btnCamera.addEventListener("click", () => {
-      if (this.mode === "camera") {
-        this.stopCamera(true);
-        this.setStatus("摄像头已停止 · 模型仍在本机");
-      } else {
-        void this.startCamera();
-      }
-    });
+    this.btnCamera.addEventListener("click", () => this.toggleCamera());
     this.btnUpload.addEventListener("click", () => this.fileInput.click());
-    this.btnSample.addEventListener("click", () => {
-      void this.loadImageIntoStage(() => loadImage(SAMPLE_URL));
-    });
+    this.btnSample.addEventListener("click", () => this.startSample());
     this.fileInput.addEventListener("change", () => {
+      this.userInitiated = true;
       const file = this.fileInput.files?.[0];
       this.fileInput.value = "";
       if (!file) return;
@@ -188,17 +184,55 @@ export class PoseDemo {
     this.noticeAlt.addEventListener("click", () => this.noticeAltAction?.());
 
     new ResizeObserver(() => this.resize()).observe(this.stage);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        ([entry]) => {
+          this.stageVisible = entry?.isIntersecting ?? true;
+          if (!this.stageVisible) {
+            cancelAnimationFrame(this.raf);
+            this.raf = 0;
+          } else if (this.mode === "camera" && this.task) {
+            this.startLoop();
+          }
+        },
+        { rootMargin: "120px 0px" },
+      ).observe(this.stage);
+    }
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         cancelAnimationFrame(this.raf);
         this.raf = 0;
-      } else if (this.mode === "camera" && this.task) {
+      } else if (this.mode === "camera" && this.task && this.stageVisible) {
         this.startLoop();
       }
     });
 
     this.resize();
     this.clearCanvas();
+  }
+
+  public autostart() {
+    if (this.userInitiated || this.mode !== "idle" || this.task || this.loadPromise) return;
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    if (connection?.saveData || connection?.effectiveType === "slow-2g") return;
+    if (!this.stageVisible || document.visibilityState !== "visible") return;
+    this.startSample(true);
+  }
+
+  public startSample(auto = false) {
+    if (!auto) this.userInitiated = true;
+    void this.loadImageIntoStage(() => loadImage(SAMPLE_URL), auto);
+  }
+
+  public toggleCamera() {
+    if (this.mode === "camera") {
+      this.stopCamera(true);
+      this.setStatus("摄像头已停止 · 模型仍在本机");
+    } else {
+      void this.startCamera();
+    }
   }
 
   private resize() {
@@ -209,7 +243,7 @@ export class PoseDemo {
     if (this.canvas.width === width && this.canvas.height === height) return;
     this.canvas.width = width;
     this.canvas.height = height;
-    if (this.mode === "image" && this.currentImage && this.lastResult) {
+    if (this.mode === "image" && this.currentImage) {
       this.drawFrame(this.currentImage, this.lastResult, false, "contain");
     } else if (this.mode === "idle") {
       this.clearCanvas();
@@ -297,6 +331,8 @@ export class PoseDemo {
     this.notice.hidden = false;
     this.showIdle(false);
     this.setHud("ERROR", true);
+    this.setStatus("操作未完成 · 查看画面说明");
+    window.dispatchEvent(new CustomEvent("mediapipe:state", { detail: { state: "error" } }));
     requestAnimationFrame(() => this.noticeTitle.focus());
   }
 
@@ -455,7 +491,9 @@ export class PoseDemo {
     });
   }
 
-  private async startCamera() {
+  public async startCamera() {
+    this.userInitiated = true;
+    this.actionToken += 1;
     if (!navigator.mediaDevices?.getUserMedia) {
       this.showNotice({
         code: "CAMERA_UNSUPPORTED",
@@ -508,6 +546,7 @@ export class PoseDemo {
     this.btnCamera.setAttribute("aria-pressed", "true");
     this.showIdle(false);
     this.setHud("LIVE");
+    this.emitState("camera");
 
     try {
       await this.ensureTask();
@@ -546,7 +585,7 @@ export class PoseDemo {
     this.statsStart = performance.now();
     this.frameCount = 0;
     const tick = () => {
-      if (this.mode !== "camera") return;
+      if (this.mode !== "camera" || !this.stageVisible || document.hidden) return;
       this.raf = requestAnimationFrame(tick);
       this.processCameraFrame();
     };
@@ -584,26 +623,56 @@ export class PoseDemo {
     const count = result.landmarks[0]?.length ?? 0;
     this.hudPoints.textContent = `POSE · ${count}`;
     this.setStatus(count > 0 ? `${count} 个关键点 · 实时跟踪` : "未检测到人体 · 让全身进入画面");
+    this.emitFrame(result, this.lastLatency, "camera");
   }
 
-  private async loadImageIntoStage(loader: () => Promise<HTMLImageElement>) {
+  private emitState(state: "idle" | "camera" | "image" | "error") {
+    window.dispatchEvent(new CustomEvent("mediapipe:state", { detail: { state } }));
+  }
+
+  private emitFrame(result: PoseLandmarkerResult, latency: number, mode: "camera" | "image") {
+    const first = result.landmarks[0]?.[0];
+    window.dispatchEvent(
+      new CustomEvent("mediapipe:frame", {
+        detail: {
+          latency,
+          points: result.landmarks[0]?.length ?? 0,
+          delegate: this.delegate,
+          resolution: this.statResolution.textContent ?? "--",
+          mode,
+          timestamp: performance.now(),
+          landmark: first
+            ? { x: first.x, y: first.y, z: first.z, visibility: first.visibility }
+            : undefined,
+        },
+      }),
+    );
+  }
+
+  private async loadImageIntoStage(loader: () => Promise<HTMLImageElement>, auto = false) {
+    const token = ++this.actionToken;
     this.hideNotice();
     this.stopCamera(false);
     this.mode = "idle";
     this.clearCanvas();
     this.showIdle(true);
-    this.setBusy(true);
-    this.setStatus("正在读取图片");
+    if (!auto) this.setBusy(true);
+    this.setStatus(auto ? "自动载入示例帧" : "正在读取图片");
 
     try {
       const image = await loader();
+      if (token !== this.actionToken) return;
       this.currentImage = image;
+      this.lastResult = null;
       this.mode = "image";
       this.updateResolution(image.naturalWidth, image.naturalHeight);
       this.setHud("IMAGE");
       this.showIdle(false);
+      this.drawFrame(image, null, false, "contain");
+      this.emitState("image");
 
       const task = await this.ensureTask();
+      if (token !== this.actionToken) return;
       const started = performance.now();
       const result = task.detectForVideo(image, performance.now());
       this.lastLatency = performance.now() - started;
@@ -615,11 +684,15 @@ export class PoseDemo {
       this.statDelegate.textContent = this.delegate ?? "--";
 
       const count = result.landmarks[0]?.length ?? 0;
+      const coldStart =
+        this.lastLatency > 1200 ? ` · 首帧 ${Math.round(this.lastLatency)} ms 含图初始化` : "";
       this.hudPoints.textContent = `POSE · ${count}`;
       this.setStatus(
-        count > 0 ? "图片分析完成 · 帧数据未上传" : "未检测到人体 · 换一张全身照片试试",
+        count > 0 ? `图片分析完成 · 帧数据未上传${coldStart}` : "未检测到人体 · 换一张全身照片试试",
       );
+      this.emitFrame(result, this.lastLatency, "image");
     } catch (error) {
+      if (token !== this.actionToken) return;
       this.mode = "idle";
       this.clearCanvas();
       this.showIdle(true);
@@ -634,7 +707,7 @@ export class PoseDemo {
         this.taskFailure(error);
       }
     } finally {
-      this.setBusy(false);
+      if (!auto) this.setBusy(false);
     }
   }
 
@@ -657,12 +730,13 @@ export class PoseDemo {
       this.hideNotice();
       this.setHud("STANDBY");
       this.resetStats();
+      this.emitState("idle");
     }
   }
 
   private drawFrame(
     source: HTMLVideoElement | HTMLImageElement,
-    result: PoseLandmarkerResult,
+    result: PoseLandmarkerResult | null,
     mirrored: boolean,
     fit: Fit,
   ) {
@@ -672,7 +746,7 @@ export class PoseDemo {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
-    ctx.fillStyle = "#070b08";
+    ctx.fillStyle = "#050908";
     ctx.fillRect(0, 0, W, H);
 
     const sw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
@@ -697,7 +771,7 @@ export class PoseDemo {
     ctx.drawImage(source, dx, dy, dw, dh);
     ctx.restore();
 
-    const landmarks = result.landmarks[0];
+    const landmarks = result?.landmarks[0];
     if (!landmarks || landmarks.length === 0) return;
 
     const unit = Math.max(W, 720) / 800;
@@ -708,9 +782,9 @@ export class PoseDemo {
 
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.shadowColor = "rgba(199, 242, 74, 0.55)";
+    ctx.shadowColor = "rgba(99, 240, 227, 0.45)";
     ctx.shadowBlur = 8 * unit;
-    ctx.strokeStyle = "rgba(199, 242, 74, 0.78)";
+    ctx.strokeStyle = SIGNAL;
     ctx.lineWidth = Math.max(1.5, 1.7 * unit);
 
     for (const [a, b] of poseConnections) {
@@ -734,7 +808,7 @@ export class PoseDemo {
 
       ctx.beginPath();
       ctx.arc(x, y, radius + 5 * unit, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(199, 242, 74, 0.16)";
+      ctx.fillStyle = "rgba(217, 255, 98, 0.16)";
       ctx.fill();
 
       ctx.beginPath();
@@ -768,7 +842,7 @@ export class PoseDemo {
     const right = Math.min(W, maxX + pad);
     const bottom = Math.min(H, maxY + pad);
 
-    ctx.strokeStyle = "rgba(199, 242, 74, 0.92)";
+    ctx.strokeStyle = "rgba(99, 240, 227, 0.86)";
     ctx.lineWidth = Math.max(1, 1.2 * unit);
     ctx.beginPath();
     ctx.moveTo(left, top + corner);
@@ -787,7 +861,7 @@ export class PoseDemo {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     ctx.font = `${11 * dpr}px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
-    ctx.fillStyle = "rgba(199, 242, 74, 0.92)";
+    ctx.fillStyle = "rgba(217, 255, 98, 0.92)";
     ctx.textBaseline = "bottom";
     ctx.fillText(`POSE 0 · ${landmarks.length} PTS`, left, Math.max(12 * dpr, top - 6 * dpr));
   }

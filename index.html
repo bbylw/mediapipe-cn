@@ -3,19 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f1e8" />
+    <meta name="theme-color" content="#060b0a" />
     <meta
       name="description"
-      content="MediaPipe 是 Google 的跨平台端侧机器学习框架。了解支持的平台、Vision、Audio、Text、GenAI 任务、预训练模型与 Framework，并在浏览器里运行实时姿态演示。"
+      content="MediaPipe 是 Google 的跨平台端侧机器学习框架。数据包沿 Calculator 构成的图流动，模型在设备上实时推理。查看平台、任务、Framework、模型与 Studio，并运行真实姿态管线。"
     />
-    <title>MediaPipe · 端侧机器学习框架</title>
+    <title>MediaPipe · 端侧实时机器学习</title>
     <link rel="canonical" href="https://mediapipe.ndjp.net/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="MediaPipe" />
-    <meta property="og:title" content="MediaPipe · 端侧机器学习框架" />
+    <meta property="og:title" content="MediaPipe · 端侧实时机器学习" />
     <meta
       property="og:description"
-      content="MediaPipe 是 Google 的跨平台端侧机器学习框架。了解支持的平台、Vision、Audio、Text、GenAI 任务、预训练模型与 Framework，并在浏览器里运行实时姿态演示。"
+      content="数据包沿 Calculator 构成的图流动，模型在设备上实时推理。查看 MediaPipe 的平台、任务、Framework、模型与 Studio，并运行真实姿态管线。"
     />
     <meta property="og:url" content="https://mediapipe.ndjp.net/" />
     <meta property="og:locale" content="zh_CN" />
@@ -26,568 +26,823 @@
     </script>
   </head>
   <body>
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="mp-mark" viewBox="0 0 24 24">
+          <path
+            d="M2.182 0C1 0 .037.94.002 2.114L0 2.182v6.545a2.182 2.182 0 0 0 4.364 0V2.182A2.182 2.182 0 0 0 2.182 0Zm6.545 0c-1.182 0-2.145.94-2.18 2.114l-.002.068v13.09a2.182 2.182 0 0 0 4.364 0V2.183A2.182 2.182 0 0 0 8.727 0Zm6.546 0a2.182 2.182 0 0 0-2.182 2.182 2.182 2.182 0 0 0 2.182 2.182 2.182 2.182 0 0 0 2.182-2.182A2.182 2.182 0 0 0 15.273 0Zm6.545 0c-1.182 0-2.145.94-2.18 2.114l-.002.068v19.636a2.182 2.182 0 0 0 4.364 0V2.182A2.182 2.182 0 0 0 21.818 0Zm-6.545 6.545c-1.183 0-2.145.94-2.181 2.114l-.001.068v13.091a2.182 2.182 0 0 0 4.364 0V8.728a2.182 2.182 0 0 0-2.182-2.183zM2.182 13.091c-1.182 0-2.145.94-2.18 2.114L0 15.273v6.545a2.182 2.182 0 0 0 4.364 0v-6.545a2.182 2.182 0 0 0-2.182-2.182zm6.545 6.545a2.182 2.182 0 0 0-2.182 2.182A2.182 2.182 0 0 0 8.727 24a2.182 2.182 0 0 0 2.182-2.182 2.182 2.182 0 0 0-2.182-2.182Z"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
     <a class="skip-link" href="#main">跳到主要内容</a>
 
-    <header class="site-header">
-      <div class="site-header__inner">
+    <aside class="trace-rail" id="trace-rail" aria-hidden="true">
+      <span class="trace-rail__title">TRACE</span>
+      <span class="trace-rail__line"></span>
+      <span class="trace-rail__fill" id="trace-fill"></span>
+      <span class="trace-rail__packet" id="trace-packet"></span>
+      <span class="trace-rail__node" data-rail-node="top">00</span>
+      <span class="trace-rail__node" data-rail-node="platforms">01</span>
+      <span class="trace-rail__node" data-rail-node="solutions">02</span>
+      <span class="trace-rail__node" data-rail-node="framework">03</span>
+      <span class="trace-rail__node" data-rail-node="models">04</span>
+      <span class="trace-rail__node" data-rail-node="run">05</span>
+    </aside>
+
+    <header class="masthead" id="masthead">
+      <div class="masthead__inner">
         <a class="brand" href="#top" aria-label="MediaPipe 概览">
-          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M5 25V9l7 8 4-11 4 11 7-8v16" />
-            <circle cx="5" cy="25" r="2.4" />
-            <circle cx="16" cy="6" r="2.4" />
-            <circle cx="27" cy="25" r="2.4" />
-          </svg>
-          <span class="brand__text">
-            <span class="brand__name">MediaPipe</span>
-            <span class="brand__meta">ON-DEVICE ML</span>
-          </span>
+          <svg class="brand__mark" aria-hidden="true"><use href="#mp-mark"></use></svg>
+          <span class="brand__word">MediaPipe</span>
+          <span class="brand__sub mono">EDGE / RUNTIME</span>
         </a>
 
-        <button
-          class="menu-btn"
-          id="menu-btn"
-          type="button"
-          aria-expanded="false"
-          aria-controls="site-nav"
-        >
-          <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span>
-          <span class="menu-btn__label">菜单</span>
-        </button>
-
         <nav class="site-nav" id="site-nav" aria-label="页面导航">
-          <a href="#pipeline" data-nav="pipeline">管线</a>
-          <a href="#demo" data-nav="demo">演示</a>
-          <a href="#platforms" data-nav="platforms">平台</a>
-          <a href="#tasks" data-nav="tasks">任务</a>
-          <a href="#framework" data-nav="framework">Framework</a>
-          <a href="#models" data-nav="models">模型</a>
-          <a href="#start" data-nav="start">开始</a>
+          <a href="#platforms" data-nav="platforms"><span class="mono">01</span>平台</a>
+          <a href="#solutions" data-nav="solutions"><span class="mono">02</span>任务</a>
+          <a href="#framework" data-nav="framework"><span class="mono">03</span>Framework</a>
+          <a href="#models" data-nav="models"><span class="mono">04</span>模型</a>
+          <a href="#run" data-nav="run"><span class="mono">05</span>运行</a>
         </nav>
 
-        <p class="header-status"><i aria-hidden="true"></i>本地推理</p>
+        <div class="masthead__right">
+          <p class="header-status mono"><i aria-hidden="true"></i>ON-DEVICE</p>
+          <button
+            class="menu-btn"
+            id="menu-btn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="site-nav"
+          >
+            <span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span>
+            <span class="mono">菜单</span>
+          </button>
+        </div>
       </div>
+      <span class="masthead__progress" id="scroll-progress" aria-hidden="true"></span>
     </header>
 
-    <main id="main">
-      <section class="hero" id="top">
-        <div class="hero__grid">
+    <main id="main" tabindex="-1">
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__grid" aria-hidden="true"></div>
+        <svg class="hero__mark" aria-hidden="true" viewBox="0 0 24 24">
+          <use href="#mp-mark"></use>
+        </svg>
+        <div class="hero__glow" aria-hidden="true"></div>
+
+        <div class="wrap hero__inner">
           <div class="hero__copy">
-            <p class="eyebrow">GOOGLE · ON-DEVICE MACHINE LEARNING</p>
-            <h1>把感知，<br /><span class="hl">放进设备里。</span></h1>
+            <p class="kicker">
+              <span class="kicker__port" aria-hidden="true"></span>GOOGLE AI EDGE / MEDIAPIPE
+            </p>
+            <h1 class="hero__title" id="hero-title">
+              <span class="hero__latin">LIVE <em>ML</em></span>
+              <span class="hero__zh">在设备上，<br /><b>实时发生。</b></span>
+            </h1>
             <p class="lede">
-              MediaPipe 是 Google
-              的跨平台端侧机器学习框架。它把摄像头、麦克风与文本变成实时可用的关键点、掩码、分类与生成结果，推理全程留在设备上。
+              MediaPipe 把摄像头、麦克风与文本接成一张可执行的图。数据包沿 Calculator
+              流动，模型在设备端完成推理，结果在同一帧里回到画面。
             </p>
             <div class="hero__actions">
-              <a class="btn btn--solid" href="#demo">运行实时演示</a>
-              <a class="btn btn--ghost" href="#tasks">查看任务图谱</a>
+              <button class="btn btn--signal" id="hero-start" type="button" aria-pressed="false">
+                <span class="btn__dot" aria-hidden="true"></span
+                ><span id="hero-start-label">启动摄像头</span>
+              </button>
+              <button class="btn btn--line" id="hero-sample" type="button">运行示例帧</button>
+              <a class="link-quiet" href="#solutions">浏览任务图谱</a>
             </div>
-            <dl class="hero__stats">
+            <dl class="hero__facts">
               <div>
-                <dt>6</dt>
-                <dd>类运行平台</dd>
+                <dt class="mono">PLATFORMS</dt>
+                <dd>06</dd>
               </div>
               <div>
-                <dt>20+</dt>
-                <dd>预置任务</dd>
+                <dt class="mono">SOLUTIONS</dt>
+                <dd>21</dd>
               </div>
               <div>
-                <dt>0</dt>
-                <dd>上传帧数</dd>
+                <dt class="mono">UPLOADED</dt>
+                <dd>0 B</dd>
               </div>
             </dl>
           </div>
 
-          <figure class="scope" aria-labelledby="scope-caption">
-            <figcaption class="scope__caption" id="scope-caption">
-              <span>姿态关键点管线示意</span>
-              <span class="mono">FRAME · 0001</span>
-            </figcaption>
-            <div class="scope__head">
-              <span class="mono">POSE_LANDMARKER / LITE</span>
-              <span class="mono scope__head-right"><i aria-hidden="true"></i>33 KEYPOINTS</span>
+          <div class="console" id="console">
+            <div class="console__head">
+              <span class="console__path mono"
+                ><i class="console__live" aria-hidden="true"></i>GRAPH / POSE_LANDMARKER</span
+              >
+              <span class="console__run mono">RUN <b id="run-id">0001</b></span>
             </div>
-            <div class="scope__stage">
-              <svg
-                class="scope__pose"
-                id="scope-pose"
-                viewBox="0 0 320 470"
-                role="img"
-                aria-label="由 33 个关键点与骨架连线组成的姿态示意"
-              ></svg>
-              <div class="scope__scan" aria-hidden="true"></div>
-              <span class="scope__tag scope__tag--in mono">IMAGE · 1280×720</span>
-              <span class="scope__tag scope__tag--out mono">LANDMARKS · 33×3</span>
-              <span class="scope__ruler mono" aria-hidden="true">0 · .25 · .50 · .75 · 1</span>
-            </div>
-            <div class="scope__foot">
-              <span class="mono"><i aria-hidden="true"></i>DEVICE INFERENCE</span>
-              <span class="mono">0 KB UPLOADED</span>
-            </div>
-          </figure>
-        </div>
-      </section>
 
-      <section class="pipeline" id="pipeline">
-        <div class="wrap">
-          <div class="section-head">
-            <p class="eyebrow">01 / PIPELINE</p>
-            <h2>一帧画面，<br />五次交接。</h2>
-            <p class="section-lead">
-              从传感器到叠加层，每个阶段都有明确的输入与输出。MediaPipe
-              用流与时间戳把它们串成一张可调度的图。
-            </p>
-          </div>
+            <div class="console__body">
+              <div class="console__ports" aria-hidden="true">
+                <span class="console__ports-line"></span>
+                <span class="port"><i></i>IMAGE</span>
+                <span class="port"><i></i>TS</span>
+                <span class="port"><i></i>TENSOR</span>
+                <span class="port port--out"><i></i>OUT</span>
+              </div>
 
-          <ol class="steps" aria-label="端侧推理的五个阶段">
-            <li class="step">
-              <span class="step__node" aria-hidden="true"><i></i></span>
-              <p class="step__index mono">01 / CAPTURE</p>
-              <h3>采集</h3>
-              <p>摄像头、图片或麦克风进入 <code>IMAGE</code> / <code>AUDIO</code> 输入流。</p>
-              <span class="step__tag mono">Camera · File · Mic</span>
-            </li>
-            <li class="step">
-              <span class="step__node" aria-hidden="true"><i></i></span>
-              <p class="step__index mono">02 / PREPROCESS</p>
-              <h3>预处理</h3>
-              <p>旋转、裁剪、缩放与色彩空间转换，必要时交给 GPU。</p>
-              <span class="step__tag mono">GPU · Tensor</span>
-            </li>
-            <li class="step">
-              <span class="step__node" aria-hidden="true"><i></i></span>
-              <p class="step__index mono">03 / INFERENCE</p>
-              <h3>推理</h3>
-              <p>预训练模型在设备上执行，输出热图、检测框或特征向量。</p>
-              <span class="step__tag mono">TFLite · Delegate</span>
-            </li>
-            <li class="step">
-              <span class="step__node" aria-hidden="true"><i></i></span>
-              <p class="step__index mono">04 / POSTPROCESS</p>
-              <h3>后处理</h3>
-              <p>解码坐标、抑制重叠、跨帧平滑，得到稳定的结果。</p>
-              <span class="step__tag mono">Landmarks · Masks</span>
-            </li>
-            <li class="step">
-              <span class="step__node" aria-hidden="true"><i></i></span>
-              <p class="step__index mono">05 / RENDER</p>
-              <h3>呈现</h3>
-              <p>关键点、掩码与标签回到画面，或交给下游业务逻辑。</p>
-              <span class="step__tag mono">Canvas · UI</span>
-            </li>
-          </ol>
+              <div class="console__frame">
+                <div class="stage" id="stage" aria-label="姿态推理演示画面">
+                  <canvas id="stage-canvas" aria-hidden="true"></canvas>
+                  <span class="stage__corner stage__corner--tl" aria-hidden="true"></span>
+                  <span class="stage__corner stage__corner--tr" aria-hidden="true"></span>
+                  <span class="stage__corner stage__corner--bl" aria-hidden="true"></span>
+                  <span class="stage__corner stage__corner--br" aria-hidden="true"></span>
+                  <span class="stage__scan" aria-hidden="true"></span>
 
-          <p class="pipeline__note">
-            每个阶段都可以并行。时间戳决定哪些 Packet 属于同一帧，这也是 MediaPipe
-            在直播视频里保持同步的方式。
-            <a class="link-inline" href="#framework">查看 Framework 概念</a>
-          </p>
-        </div>
-      </section>
-
-      <section class="demo" id="demo">
-        <div class="wrap">
-          <div class="section-head section-head--dark">
-            <p class="eyebrow">02 / LIVE TASKS</p>
-            <h2>在这一页，<br />跑一次真的推理。</h2>
-            <p class="section-lead">
-              MediaPipe Tasks 直接读取摄像头或本地图片，BlazePose Lite 输出 33
-              个姿态关键点。整条管线运行在你的浏览器里，没有一帧离开设备。
-            </p>
-          </div>
-
-          <div class="demo__layout">
-            <div class="demo__main">
-              <div class="stage" id="stage" aria-label="姿态推理演示画面">
-                <canvas id="stage-canvas" aria-hidden="true"></canvas>
-
-                <div class="stage__idle" id="stage-idle">
-                  <div class="reticle" aria-hidden="true">
-                    <span class="reticle__ring"></span>
-                    <span class="reticle__cross"></span>
-                    <span class="reticle__corner reticle__corner--tl"></span>
-                    <span class="reticle__corner reticle__corner--tr"></span>
-                    <span class="reticle__corner reticle__corner--bl"></span>
-                    <span class="reticle__corner reticle__corner--br"></span>
+                  <div class="stage__idle" id="stage-idle">
+                    <div class="reticle" aria-hidden="true">
+                      <span class="reticle__ring"></span>
+                      <span class="reticle__cross"></span>
+                    </div>
+                    <p class="stage__idle-title">等待画面输入</p>
+                    <p class="stage__idle-text mono">CAMERA / IMAGE · LOCAL ONLY</p>
                   </div>
-                  <p class="stage__idle-title">等待画面输入</p>
-                  <p class="stage__idle-text">摄像头与图片只在此设备处理</p>
-                </div>
 
-                <div class="stage__loading" id="stage-loading" hidden>
-                  <p class="mono stage__loading-label" id="load-label">正在载入视觉运行时</p>
-                  <div
-                    class="progress"
-                    role="progressbar"
-                    aria-labelledby="load-label"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow="0"
-                    id="load-progress"
-                  >
-                    <span id="load-bar"></span>
+                  <div class="stage__loading" id="stage-loading" hidden>
+                    <div class="stage__loading-top">
+                      <p class="mono" id="load-label">载入视觉运行时</p>
+                      <p class="mono" id="load-detail">0%</p>
+                    </div>
+                    <div
+                      class="progress"
+                      role="progressbar"
+                      aria-labelledby="load-label"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      aria-valuenow="0"
+                      id="load-progress"
+                    >
+                      <span id="load-bar"></span>
+                    </div>
+                    <p class="stage__loading-note">首次载入约 20 MB，模型与运行时同源</p>
                   </div>
-                  <p class="mono stage__loading-detail" id="load-detail">0%</p>
-                  <p class="stage__loading-note">首次载入约 20 MB，网络较慢时请保持页面打开。</p>
-                </div>
 
-                <div class="stage__notice" id="stage-notice" hidden role="alert">
-                  <p class="mono stage__notice-code" id="notice-code">CAMERA_BLOCKED</p>
-                  <h3 id="notice-title" tabindex="-1">摄像头权限被拒绝</h3>
-                  <p id="notice-text">
-                    画面不会离开浏览器。你可以在地址栏的网站设置中允许摄像头，或直接改用一张照片体验同一条管线。
-                  </p>
-                  <div class="stage__notice-actions">
-                    <button class="btn btn--lime btn--sm" id="notice-retry" type="button">
-                      重试授权
-                    </button>
-                    <button class="btn btn--ghost-dark btn--sm" id="notice-image" type="button">
-                      改用图片
-                    </button>
+                  <div class="stage__notice" id="stage-notice" hidden role="alert">
+                    <p class="mono stage__notice-code" id="notice-code">CAMERA_BLOCKED</p>
+                    <h3 id="notice-title" tabindex="-1">摄像头权限被拒绝</h3>
+                    <p id="notice-text">
+                      画面不会离开浏览器。你可以在地址栏的网站设置中允许摄像头，或直接改用一张照片体验同一条管线。
+                    </p>
+                    <div class="stage__notice-actions">
+                      <button class="btn btn--signal btn--sm" id="notice-retry" type="button">
+                        重试授权
+                      </button>
+                      <button class="btn btn--line btn--sm" id="notice-image" type="button">
+                        改用图片
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                <div class="stage__hud" aria-hidden="true">
-                  <span class="stage__live"><i></i><span id="hud-mode">STANDBY</span></span>
-                  <span class="mono" id="hud-points">POSE · 33</span>
+                  <div class="stage__hud" aria-hidden="true">
+                    <span class="stage__mode"><i></i><span id="hud-mode">STANDBY</span></span>
+                    <span class="mono" id="hud-points">POSE · 33</span>
+                  </div>
+                  <div class="stage__tags" aria-hidden="true">
+                    <span class="mono">INPUT / FRAME</span>
+                    <span class="mono">NO UPLOAD</span>
+                  </div>
                 </div>
               </div>
 
-              <div class="stage-actions">
-                <div class="stage-actions__buttons">
-                  <button class="btn btn--lime" id="btn-camera" type="button" aria-pressed="false">
-                    开启摄像头
-                  </button>
-                  <button class="btn btn--ghost-dark" id="btn-upload" type="button">
-                    选择图片
-                  </button>
-                  <button class="btn btn--ghost-dark" id="btn-sample" type="button">
-                    示例图片
-                  </button>
+              <aside class="meters" aria-label="推理读数">
+                <div class="meter meter--primary">
+                  <span class="meter__label mono">INFERENCE</span>
+                  <strong id="stat-latency">--</strong>
+                  <span class="meter__unit mono">MS</span>
                 </div>
-                <p class="mono stage-actions__hint" id="demo-status">就绪 · 模型按需载入</p>
+                <div class="meter">
+                  <span class="meter__label mono">FPS</span>
+                  <strong id="stat-fps">--</strong>
+                  <span class="meter__unit mono">/S</span>
+                </div>
+                <div class="meter">
+                  <span class="meter__label mono">FRAME</span>
+                  <strong id="stat-resolution">--</strong>
+                  <span class="meter__unit mono">PX</span>
+                </div>
+                <div class="meter">
+                  <span class="meter__label mono">DELEGATE</span>
+                  <strong id="stat-delegate">--</strong>
+                  <span class="meter__unit mono">TFLITE</span>
+                </div>
+              </aside>
+            </div>
+
+            <div class="console__trace">
+              <ol class="trace-chain" aria-label="端侧推理阶段">
+                <li class="trace-node">
+                  <span class="trace-node__id mono">01</span>
+                  <strong>CAPTURE</strong>
+                  <em class="mono">CAMERA / FILE</em>
+                </li>
+                <li class="trace-node">
+                  <span class="trace-node__id mono">02</span>
+                  <strong>PREPROCESS</strong>
+                  <em class="mono">GPU TENSOR</em>
+                </li>
+                <li class="trace-node trace-node--hot">
+                  <span class="trace-node__id mono">03</span>
+                  <strong>INFERENCE</strong>
+                  <em class="mono">POSE_LITE</em>
+                </li>
+                <li class="trace-node">
+                  <span class="trace-node__id mono">04</span>
+                  <strong>POSTPROCESS</strong>
+                  <em class="mono">33 × 3</em>
+                </li>
+                <li class="trace-node">
+                  <span class="trace-node__id mono">05</span>
+                  <strong>RENDER</strong>
+                  <em class="mono">CANVAS</em>
+                </li>
+              </ol>
+              <span class="trace-packet" aria-hidden="true"></span>
+              <span class="trace-packet trace-packet--delay" aria-hidden="true"></span>
+              <p class="console__packet mono" id="packet-ts">PKT 0000 / TS --</p>
+            </div>
+
+            <div class="console__foot">
+              <div class="console__actions">
+                <button
+                  class="btn btn--signal btn--sm"
+                  id="btn-camera"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  开启摄像头
+                </button>
+                <button class="btn btn--line btn--sm" id="btn-sample" type="button">
+                  示例图片
+                </button>
+                <button class="btn btn--line btn--sm" id="btn-upload" type="button">
+                  选择图片
+                </button>
                 <input id="file-input" type="file" accept="image/*" hidden />
               </div>
+              <p class="console__status mono" id="demo-status" role="status">就绪 / 模型按需载入</p>
             </div>
-
-            <aside class="demo__side" aria-label="演示参数与读数">
-              <dl class="spec">
-                <div>
-                  <dt>任务</dt>
-                  <dd>Pose Landmarker</dd>
-                </div>
-                <div>
-                  <dt>模型</dt>
-                  <dd>pose_landmarker_lite</dd>
-                </div>
-                <div>
-                  <dt>模型体积</dt>
-                  <dd>5.8 MB · 同源加载</dd>
-                </div>
-                <div>
-                  <dt>输出</dt>
-                  <dd>33 关键点 × 3</dd>
-                </div>
-                <div>
-                  <dt>运行时</dt>
-                  <dd>WebAssembly · WebGL</dd>
-                </div>
-              </dl>
-
-              <div class="readout">
-                <div>
-                  <span class="mono">FPS</span>
-                  <strong id="stat-fps">--</strong>
-                </div>
-                <div>
-                  <span class="mono">INFERENCE</span>
-                  <strong id="stat-latency">--</strong>
-                </div>
-                <div>
-                  <span class="mono">FRAME</span>
-                  <strong id="stat-resolution">--</strong>
-                </div>
-                <div>
-                  <span class="mono">DELEGATE</span>
-                  <strong id="stat-delegate">--</strong>
-                </div>
-              </div>
-
-              <p class="privacy-note">
-                帧数据不离开浏览器。页面不接入第三方脚本、字体或分析服务，模型与运行时都从同一来源加载。
-              </p>
-              <p class="demo__hint">
-                需要 WebAssembly 与 WebGL。摄像头还需要 HTTPS 或
-                localhost；权限被拒时，图片模式仍可完整运行。首次推理包含图初始化，读数会高于稳定帧。
-              </p>
-            </aside>
           </div>
+        </div>
+
+        <div class="wrap hero__foot">
+          <p class="mono">DATA STAYS ON DEVICE</p>
+          <p>一帧画面经过采集、预处理、推理、后处理与绘制，结果回到同一张画布。</p>
+          <a class="link-quiet" href="#platforms">查看部署拓扑</a>
         </div>
       </section>
 
-      <section class="platforms" id="platforms">
+      <section class="section section--platforms" id="platforms" aria-labelledby="platforms-title">
         <div class="wrap">
-          <div class="section-head">
-            <p class="eyebrow">03 / PLATFORMS</p>
-            <h2>同一套任务，<br />六种落点。</h2>
-            <p class="section-lead">
-              共享任务定义与模型文件，按平台选择接入方式与 GPU / CPU
-              delegate。从手机到桌面，再到边缘设备与 IoT。
+          <header class="section__head">
+            <div class="section__index" aria-hidden="true"><span class="mono">01</span><i></i></div>
+            <div class="section__title">
+              <p class="kicker">DEPLOYMENT TOPOLOGY</p>
+              <h2 id="platforms-title">一张图，<br />落到六种设备。</h2>
+            </div>
+            <p class="section__lead">
+              同一组 Calculator、同一份模型，按设备选择运行时与
+              delegate。手机、浏览器、桌面与边缘设备共享图的语义。
             </p>
+          </header>
+
+          <div class="platforms">
+            <div class="platforms__trunk">
+              <p class="mono">GRAPH / PORTABLE</p>
+              <h3>ONE<br />GRAPH</h3>
+              <p>
+                Graph 描述节点与流，平台只替换执行后端。输入尺寸、线程与 delegate 由设备能力决定。
+              </p>
+              <div class="delegate-switch" role="group" aria-label="选择侧重 delegate">
+                <button
+                  class="delegate-btn mono"
+                  type="button"
+                  data-delegate="GPU"
+                  aria-pressed="true"
+                >
+                  GPU
+                </button>
+                <button
+                  class="delegate-btn mono"
+                  type="button"
+                  data-delegate="CPU"
+                  aria-pressed="false"
+                >
+                  CPU
+                </button>
+                <button
+                  class="delegate-btn mono"
+                  type="button"
+                  data-delegate="NPU"
+                  aria-pressed="false"
+                >
+                  NPU
+                </button>
+              </div>
+              <p class="platforms__trunk-note mono" id="delegate-note">优先使用 GPU 加速的节点</p>
+            </div>
+
+            <div class="platforms__bus">
+              <div class="platform-row" data-delegates="GPU CPU NPU">
+                <span class="platform-row__port" aria-hidden="true"></span>
+                <div class="platform-row__name">
+                  <span class="platform-row__glyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 32">
+                      <rect x="6" y="1" width="12" height="30" rx="2" />
+                      <path d="M9 4h6M10 27h4" />
+                    </svg>
+                  </span>
+                  <h3>Android</h3>
+                  <span class="mono">MOBILE</span>
+                </div>
+                <div class="platform-row__meta">
+                  <span class="mono">KOTLIN / JAVA</span>
+                  <code>tasks-vision AAR</code>
+                </div>
+                <div class="platform-row__delegates">
+                  <span data-d="GPU">GPU</span><span data-d="CPU">CPU</span
+                  ><span data-d="NPU">NPU</span>
+                </div>
+                <p class="platform-row__use">CameraX · 实时相机</p>
+              </div>
+
+              <div class="platform-row" data-delegates="GPU CPU NPU">
+                <span class="platform-row__port" aria-hidden="true"></span>
+                <div class="platform-row__name">
+                  <span class="platform-row__glyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 32">
+                      <rect x="6" y="1" width="12" height="30" rx="2" />
+                      <path d="M9 4h6M10 27h4" />
+                    </svg>
+                  </span>
+                  <h3>iOS</h3>
+                  <span class="mono">MOBILE</span>
+                </div>
+                <div class="platform-row__meta">
+                  <span class="mono">SWIFT</span>
+                  <code>MediaPipeTasksVision</code>
+                </div>
+                <div class="platform-row__delegates">
+                  <span data-d="GPU">GPU</span><span data-d="CPU">CPU</span
+                  ><span data-d="NPU">NPU</span>
+                </div>
+                <p class="platform-row__use">AVFoundation · Metal</p>
+              </div>
+
+              <div class="platform-row" data-delegates="GPU CPU">
+                <span class="platform-row__port" aria-hidden="true"></span>
+                <div class="platform-row__name">
+                  <span class="platform-row__glyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 32">
+                      <rect x="2" y="4" width="20" height="22" rx="2" />
+                      <path d="M2 20h20M12 26v4M8 30h8" />
+                    </svg>
+                  </span>
+                  <h3>Web</h3>
+                  <span class="mono">BROWSER</span>
+                </div>
+                <div class="platform-row__meta">
+                  <span class="mono">TYPESCRIPT</span>
+                  <code>@mediapipe/tasks-vision</code>
+                </div>
+                <div class="platform-row__delegates">
+                  <span data-d="GPU">GPU</span><span data-d="CPU">CPU</span
+                  ><span data-d="NPU">NPU</span>
+                </div>
+                <p class="platform-row__use">WASM · WebGL · 零安装</p>
+              </div>
+
+              <div class="platform-row" data-delegates="GPU CPU NPU">
+                <span class="platform-row__port" aria-hidden="true"></span>
+                <div class="platform-row__name">
+                  <span class="platform-row__glyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 32">
+                      <path d="M4 6l5-3 5 3 5-3 1 22-6 4-5-4-5 4z" />
+                      <path d="M9 10l3 5 3-5M12 15v6" />
+                    </svg>
+                  </span>
+                  <h3>Python</h3>
+                  <span class="mono">SCRIPT</span>
+                </div>
+                <div class="platform-row__meta">
+                  <span class="mono">PYTHON 3</span>
+                  <code>pip install mediapipe</code>
+                </div>
+                <div class="platform-row__delegates">
+                  <span data-d="GPU">GPU</span><span data-d="CPU">CPU</span
+                  ><span data-d="NPU">NPU</span>
+                </div>
+                <p class="platform-row__use">原型 · 批处理 · 数据管线</p>
+              </div>
+
+              <div class="platform-row" data-delegates="GPU CPU NPU">
+                <span class="platform-row__port" aria-hidden="true"></span>
+                <div class="platform-row__name">
+                  <span class="platform-row__glyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 32"><path d="M5 3h14v26H5zM9 8h6M9 13h6M9 18h3" /></svg>
+                  </span>
+                  <h3>C++</h3>
+                  <span class="mono">NATIVE</span>
+                </div>
+                <div class="platform-row__meta">
+                  <span class="mono">C++17</span>
+                  <code>MediaPipe Framework</code>
+                </div>
+                <div class="platform-row__delegates">
+                  <span data-d="GPU">GPU</span><span data-d="CPU">CPU</span
+                  ><span data-d="NPU">NPU</span>
+                </div>
+                <p class="platform-row__use">自定义 Calculator / Graph</p>
+              </div>
+
+              <div class="platform-row" data-delegates="GPU CPU NPU">
+                <span class="platform-row__port" aria-hidden="true"></span>
+                <div class="platform-row__name">
+                  <span class="platform-row__glyph" aria-hidden="true">
+                    <svg viewBox="0 0 24 32">
+                      <rect x="6" y="6" width="12" height="12" rx="1" />
+                      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+                    </svg>
+                  </span>
+                  <h3>Desktop / Edge</h3>
+                  <span class="mono">ACCELERATED</span>
+                </div>
+                <div class="platform-row__meta">
+                  <span class="mono">GPU / NPU</span>
+                  <code>delegate layer</code>
+                </div>
+                <div class="platform-row__delegates">
+                  <span data-d="GPU">GPU</span><span data-d="CPU">CPU</span
+                  ><span data-d="NPU">NPU</span>
+                </div>
+                <p class="platform-row__use">低延迟本地推理</p>
+              </div>
+            </div>
           </div>
 
-          <div class="platforms__table" role="table" aria-label="MediaPipe 支持的平台">
-            <div class="platforms__row platforms__row--head" role="row">
-              <span role="columnheader">平台</span>
-              <span role="columnheader">语言</span>
-              <span role="columnheader">接入方式</span>
-              <span role="columnheader">运行路径</span>
-              <span role="columnheader">侧重</span>
-            </div>
-            <div class="platforms__row" role="row">
-              <span class="platforms__name" role="cell"
-                ><i class="platforms__badge mono">A</i>Android</span
-              >
-              <span class="mono" role="cell">Kotlin · Java</span>
-              <span class="mono platforms__code" role="cell">tasks-vision AAR</span>
-              <span role="cell">CameraX · GPU delegate</span>
-              <span role="cell">移动端实时相机</span>
-            </div>
-            <div class="platforms__row" role="row">
-              <span class="platforms__name" role="cell"
-                ><i class="platforms__badge mono">i</i>iOS</span
-              >
-              <span class="mono" role="cell">Swift</span>
-              <span class="mono platforms__code" role="cell">MediaPipeTasksVision</span>
-              <span role="cell">AVFoundation · Metal delegate</span>
-              <span role="cell">原生相机与 AR</span>
-            </div>
-            <div class="platforms__row" role="row">
-              <span class="platforms__name" role="cell"
-                ><i class="platforms__badge mono">W</i>Web</span
-              >
-              <span class="mono" role="cell">TypeScript · JavaScript</span>
-              <span class="mono platforms__code" role="cell">@mediapipe/tasks-vision</span>
-              <span role="cell">WebAssembly · WebGL</span>
-              <span role="cell">零安装体验</span>
-            </div>
-            <div class="platforms__row" role="row">
-              <span class="platforms__name" role="cell"
-                ><i class="platforms__badge mono">Py</i>Python</span
-              >
-              <span class="mono" role="cell">Python 3</span>
-              <span class="mono platforms__code" role="cell">pip install mediapipe</span>
-              <span role="cell">CPU / GPU · 批处理</span>
-              <span role="cell">原型与数据管线</span>
-            </div>
-            <div class="platforms__row" role="row">
-              <span class="platforms__name" role="cell"
-                ><i class="platforms__badge mono">C++</i>C++</span
-              >
-              <span class="mono" role="cell">C++17</span>
-              <span class="mono platforms__code" role="cell">MediaPipe Framework</span>
-              <span role="cell">自定义 Calculator / Graph</span>
-              <span role="cell">深度定制与移植</span>
-            </div>
-            <div class="platforms__row" role="row">
-              <span class="platforms__name" role="cell"
-                ><i class="platforms__badge mono">G</i>桌面 GPU · NPU</span
-              >
-              <span class="mono" role="cell">C++ · 平台 SDK</span>
-              <span class="mono platforms__code" role="cell">delegate 抽象层</span>
-              <span role="cell">GPU · NPU 加速</span>
-              <span role="cell">低延迟本地推理</span>
-            </div>
-          </div>
-
-          <p class="platforms__note">
-            同一份任务配置可以迁移到不同平台；输入尺寸、delegate 与线程数按设备能力调整。
+          <p class="section__note">
+            设备的可用 delegate 取决于硬件、驱动与浏览器。MediaPipe
+            会在初始化时选择执行后端，失败时回退到 CPU。
           </p>
         </div>
       </section>
 
-      <section class="tasks" id="tasks">
+      <section
+        class="section section--paper section--solutions"
+        id="solutions"
+        aria-labelledby="solutions-title"
+      >
         <div class="wrap">
-          <div class="section-head">
-            <p class="eyebrow">04 / SOLUTIONS</p>
-            <h2>一张任务图谱，<br />从感知到生成。</h2>
-            <p class="section-lead">
+          <header class="section__head">
+            <div class="section__index" aria-hidden="true"><span class="mono">02</span><i></i></div>
+            <div class="section__title">
+              <p class="kicker">SOLUTIONS / STREAM CATALOG</p>
+              <h2 id="solutions-title">每条流，<br />都是一个答案。</h2>
+            </div>
+            <p class="section__lead">
               Vision、Audio、Text、GenAI、Decision 与 Retrieval 共用 Tasks
-              API。选择类别，查看可以直接调用的 solution。
+              API。按类别收窄流，再沿着节点看输入如何变成结果。
             </p>
-          </div>
+          </header>
 
-          <div class="tasks__layout">
+          <div class="solutions__toolbar">
             <div
-              class="task-filter"
+              class="filter-rail"
+              id="task-filter"
               role="group"
               aria-label="按任务类别筛选"
-              id="task-filter"
             ></div>
-            <div class="task-list-wrap">
-              <p class="task-count mono" id="task-count" aria-live="polite">VISION · 12 个任务</p>
-              <div class="task-list" id="task-list"></div>
-              <p class="tasks__note">
-                Solutions 可以直接调用，也可以在 Framework
-                上替换节点、改写后处理，或接入自己的模型。
-              </p>
-            </div>
+            <p class="task-count mono" id="task-count" aria-live="polite">VISION · 12 个任务</p>
           </div>
+
+          <div class="stream">
+            <div class="stream__head mono" aria-hidden="true">
+              <span>#</span>
+              <span>SOLUTION / INPUT</span>
+              <span>CLASS</span>
+              <span>GRAPH PATH</span>
+              <span>OUTPUT</span>
+            </div>
+            <div class="stream__list" id="task-list"></div>
+          </div>
+
+          <p class="section__note">
+            Solutions 可以直接调用，也可以在 Framework 上替换节点、改写后处理，或接入自己的模型。
+            <a class="link-inline" href="#framework">查看节点与 Packet</a>
+          </p>
         </div>
       </section>
 
-      <section class="framework" id="framework">
+      <section class="section section--framework" id="framework" aria-labelledby="framework-title">
         <div class="wrap">
-          <div class="section-head">
-            <p class="eyebrow">05 / FRAMEWORK</p>
-            <h2>把感知，拆成<br />可调度的节点。</h2>
-            <p class="section-lead">
-              Solutions 是封装好的成品；Framework 是下方的低层管线模型。Calculator
-              是计算单元，Packet 是带时间戳的数据，Graph 把两者连成有向图。
+          <header class="section__head">
+            <div class="section__index" aria-hidden="true"><span class="mono">03</span><i></i></div>
+            <div class="section__title">
+              <p class="kicker">FRAMEWORK / DIRECTED GRAPH</p>
+              <h2 id="framework-title">把感知，<br />拆成可调度的节点。</h2>
+            </div>
+            <p class="section__lead">
+              Packet 是带时间戳的数据，Calculator 是计算单元，Graph
+              把两者接成有向图。点选节点，查看它的端口与职责。
+            </p>
+          </header>
+
+          <div class="framework__grid">
+            <div class="graph-canvas" id="calc-graph">
+              <div class="graph-canvas__head">
+                <span class="mono">GRAPH / POSE_LANDMARKER</span>
+                <span class="mono"
+                  ><i class="graph-canvas__live" aria-hidden="true"></i>SYNC / TS</span
+                >
+              </div>
+              <div class="graph-canvas__viewport">
+                <svg
+                  class="graph-wires"
+                  viewBox="0 0 1000 460"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path id="wire-a" class="wire" d="M92 236 C160 236 160 150 238 150" />
+                  <path id="wire-b" class="wire wire--hot" d="M238 150 C330 150 330 300 438 300" />
+                  <path id="wire-c" class="wire" d="M438 300 C530 300 530 190 626 190" />
+                  <path id="wire-d" class="wire" d="M626 190 C720 190 720 300 812 300" />
+                  <path id="wire-e" class="wire wire--out" d="M812 300 C880 300 880 370 930 370" />
+                  <circle class="wire-packet" r="4">
+                    <animateMotion dur="4.2s" repeatCount="indefinite">
+                      <mpath href="#wire-b" />
+                    </animateMotion>
+                  </circle>
+                  <circle class="wire-packet" r="3">
+                    <animateMotion dur="4.2s" begin="2.1s" repeatCount="indefinite">
+                      <mpath href="#wire-d" />
+                    </animateMotion>
+                  </circle>
+                </svg>
+
+                <button
+                  class="calc calc--camera is-selected"
+                  type="button"
+                  data-calc="camera"
+                  aria-pressed="true"
+                >
+                  <span class="calc__index mono">01</span>
+                  <strong>Camera</strong>
+                  <em class="mono">SOURCE / IMAGE</em>
+                  <span class="calc__port calc__port--out" aria-hidden="true"></span>
+                </button>
+                <button
+                  class="calc calc--preprocess"
+                  type="button"
+                  data-calc="preprocess"
+                  aria-pressed="false"
+                >
+                  <span class="calc__index mono">02</span>
+                  <strong>ImageToTensor</strong>
+                  <em class="mono">PREPROCESS / GPU</em>
+                  <span class="calc__port calc__port--in" aria-hidden="true"></span>
+                  <span class="calc__port calc__port--out" aria-hidden="true"></span>
+                </button>
+                <button
+                  class="calc calc--inference"
+                  type="button"
+                  data-calc="inference"
+                  aria-pressed="false"
+                >
+                  <span class="calc__index mono">03</span>
+                  <strong>PoseLandmarker</strong>
+                  <em class="mono">INFERENCE / LITE</em>
+                  <span class="calc__port calc__port--in" aria-hidden="true"></span>
+                  <span class="calc__port calc__port--out" aria-hidden="true"></span>
+                </button>
+                <button
+                  class="calc calc--smooth"
+                  type="button"
+                  data-calc="smooth"
+                  aria-pressed="false"
+                >
+                  <span class="calc__index mono">04</span>
+                  <strong>LandmarkSmoothing</strong>
+                  <em class="mono">FILTER / TS</em>
+                  <span class="calc__port calc__port--in" aria-hidden="true"></span>
+                  <span class="calc__port calc__port--out" aria-hidden="true"></span>
+                </button>
+                <button
+                  class="calc calc--render"
+                  type="button"
+                  data-calc="render"
+                  aria-pressed="false"
+                >
+                  <span class="calc__index mono">05</span>
+                  <strong>Renderer</strong>
+                  <em class="mono">SINK / CANVAS</em>
+                  <span class="calc__port calc__port--in" aria-hidden="true"></span>
+                </button>
+
+                <div class="graph-canvas__legend mono">
+                  <span><i class="legend-dot"></i>CALCULATOR</span>
+                  <span><i class="legend-line"></i>STREAM</span>
+                  <span><i class="legend-packet"></i>PACKET</span>
+                </div>
+              </div>
+            </div>
+
+            <aside class="inspector" aria-label="Calculator 详情">
+              <p class="mono inspector__label">SELECTED / <span id="calc-index">01</span></p>
+              <h3 id="calc-name">Camera</h3>
+              <p class="inspector__desc" id="calc-desc">
+                从摄像头或图片读取一帧，给画面打上时间戳，再把 Packet 推向后续节点。
+              </p>
+              <dl class="inspector__io">
+                <div>
+                  <dt class="mono">INPUT</dt>
+                  <dd id="calc-in">DEVICE / FRAME</dd>
+                </div>
+                <div>
+                  <dt class="mono">OUTPUT</dt>
+                  <dd id="calc-out">IMAGE: frame</dd>
+                </div>
+                <div>
+                  <dt class="mono">TIMING</dt>
+                  <dd id="calc-timing">STREAM / SYNC</dd>
+                </div>
+              </dl>
+              <pre class="inspector__code"><code id="calc-code">node {
+  calculator: "Camera"
+  output_stream: "IMAGE:frame"
+}</code></pre>
+            </aside>
+          </div>
+
+          <div class="packet-panel">
+            <div class="packet-panel__head">
+              <span class="mono">PACKET ANATOMY</span>
+              <span class="mono">IMMUTABLE / TIMESTAMPED</span>
+            </div>
+            <div class="packet-bar">
+              <div class="packet-field">
+                <span class="mono">TIMESTAMP</span>
+                <strong id="pkt-timestamp">00:00:00.000</strong>
+              </div>
+              <div class="packet-field">
+                <span class="mono">STREAM</span>
+                <strong id="pkt-stream">pose_landmarks</strong>
+              </div>
+              <div class="packet-field">
+                <span class="mono">PAYLOAD</span>
+                <strong id="pkt-payload">33 × 3 float32</strong>
+              </div>
+              <div class="packet-field">
+                <span class="mono">DELEGATE</span>
+                <strong id="pkt-delegate">GPU</strong>
+              </div>
+            </div>
+            <p class="packet-panel__note">
+              同一帧的分支共享时间戳，汇合时才能对齐。替换 Calculator、回放输入或切换
+              delegate，都不改变图的外部连接。
             </p>
           </div>
 
-          <div class="framework__layout">
-            <div class="framework__copy">
-              <dl class="concepts">
-                <div>
-                  <dt><span class="mono">01</span>Packet <em>数据</em></dt>
-                  <dd>
-                    时间戳与不可变负载。视频帧、张量、关键点都以 Packet
-                    流动，时间戳负责对齐同一帧的不同分支。
-                  </dd>
-                </div>
-                <div>
-                  <dt><span class="mono">02</span>Calculator <em>节点</em></dt>
-                  <dd>
-                    单一职责的计算单元，接收零个或多个输入流，写出一个或多个输出流。节点可以并行调度，也可以绑定
-                    GPU。
-                  </dd>
-                </div>
-                <div>
-                  <dt><span class="mono">03</span>Graph <em>图</em></dt>
-                  <dd>
-                    用配置描述节点与流的连接。替换
-                    delegate、回放输入、做基准测试，都在同一张图上完成。
-                  </dd>
-                </div>
-              </dl>
-              <p class="framework__note">
-                MediaPipe Solutions 本身就构建在 Framework
-                上。预置任务够用时直接调用，需要更多控制时再下沉到 Graph。
-              </p>
+          <div class="concept-line" aria-label="Framework 概念">
+            <div>
+              <span class="mono">PACKET</span><strong>数据</strong>
+              <p>时间戳与不可变负载</p>
             </div>
-
-            <div class="graph-panel">
-              <div class="graph-panel__head">
-                <span class="mono">GRAPH / POSE_LANDMARKER</span>
-                <span class="mono">SYNC BY TIMESTAMP</span>
-              </div>
-
-              <div class="graph">
-                <div class="graph__inputs">
-                  <span class="packet mono"><i></i>IMAGE</span>
-                  <span class="packet mono"><i></i>TIMESTAMP</span>
-                </div>
-
-                <div class="graph__link graph__link--in" aria-hidden="true">
-                  <span class="graph__line"></span>
-                  <span class="graph__pulse"></span>
-                  <span class="graph__label mono">PACKET</span>
-                </div>
-
-                <div class="graph__calc">
-                  <span class="mono graph__badge">CALCULATOR</span>
-                  <strong>PoseLandmarkerGraph</strong>
-                  <span class="mono">ImageToTensor · Inference · Smoothing</span>
-                </div>
-
-                <div class="graph__link graph__link--out" aria-hidden="true">
-                  <span class="graph__line"></span>
-                  <span class="graph__pulse graph__pulse--delay"></span>
-                  <span class="graph__label mono">PACKET</span>
-                </div>
-
-                <div class="graph__outputs">
-                  <span class="packet packet--out mono"><i></i>LANDMARKS</span>
-                  <span class="packet packet--out mono"><i></i>WORLD_LANDMARKS</span>
-                </div>
-              </div>
-
-              <pre class="graph-panel__code"><code>node {
-  calculator: "PoseLandmarkerGraph"
-  input_stream: "IMAGE:image"
-  output_stream: "LANDMARKS:pose_landmarks"
-}</code></pre>
+            <div>
+              <span class="mono">CALCULATOR</span><strong>节点</strong>
+              <p>单一职责的计算单元</p>
+            </div>
+            <div>
+              <span class="mono">GRAPH</span><strong>图</strong>
+              <p>描述流与调度拓扑</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="models" id="models">
+      <section
+        class="section section--paper section--models"
+        id="models"
+        aria-labelledby="models-title"
+      >
         <div class="wrap">
-          <div class="section-head">
-            <p class="eyebrow">06 / MODELS &amp; STUDIO</p>
-            <h2>先看清模型，<br />再把它放进设备。</h2>
-            <p class="section-lead">
+          <header class="section__head">
+            <div class="section__index" aria-hidden="true"><span class="mono">04</span><i></i></div>
+            <div class="section__title">
+              <p class="kicker">MODELS / STUDIO BENCH</p>
+              <h2 id="models-title">先看清模型，<br />再把它放进设备。</h2>
+            </div>
+            <p class="section__lead">
               每个 solution 都配有预训练模型、模型卡与输入规格。Studio
               让你在浏览器里换模型、调阈值、比较延迟，再把参数带回代码。
             </p>
-          </div>
+          </header>
 
-          <div class="models__layout">
-            <div class="model-table-wrap">
-              <table class="model-table">
-                <thead>
-                  <tr>
-                    <th scope="col">任务</th>
-                    <th scope="col">模型</th>
-                    <th scope="col">体积</th>
-                    <th scope="col">典型输出</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td data-label="任务">姿态关键点</td>
-                    <td data-label="模型"><code>pose_landmarker_lite</code></td>
-                    <td data-label="体积">5.8 MB</td>
-                    <td data-label="输出">33 点 + 可见性</td>
-                  </tr>
-                  <tr>
-                    <td data-label="任务">人脸关键点</td>
-                    <td data-label="模型"><code>face_landmarker</code></td>
-                    <td data-label="体积">3.8 MB</td>
-                    <td data-label="输出">478 点 + 表情系数</td>
-                  </tr>
-                  <tr>
-                    <td data-label="任务">手部关键点</td>
-                    <td data-label="模型"><code>hand_landmarker</code></td>
-                    <td data-label="体积">7.8 MB</td>
-                    <td data-label="输出">21 点 × 2 手</td>
-                  </tr>
-                  <tr>
-                    <td data-label="任务">图像分割</td>
-                    <td data-label="模型"><code>selfie_segmenter</code></td>
-                    <td data-label="体积">0.25 MB</td>
-                    <td data-label="输出">人像掩码</td>
-                  </tr>
-                </tbody>
-              </table>
-              <p class="model-table__note">
+          <div class="models__grid">
+            <div class="registry">
+              <div class="registry__head mono">
+                <span>MODEL</span><span>SIZE</span><span>OUTPUT</span>
+              </div>
+              <div class="model-row">
+                <div class="model-row__name">
+                  <span class="model-row__dot" aria-hidden="true"></span>
+                  <h3>pose_landmarker_lite</h3>
+                  <span class="mono">POSE / LITE</span>
+                </div>
+                <div class="model-row__size">
+                  <span class="mono">5.8 MB</span>
+                  <i style="--size: 58%"></i>
+                </div>
+                <p class="model-row__out">33 点 + 可见性</p>
+              </div>
+              <div class="model-row">
+                <div class="model-row__name">
+                  <span class="model-row__dot" aria-hidden="true"></span>
+                  <h3>face_landmarker</h3>
+                  <span class="mono">FACE / FULL</span>
+                </div>
+                <div class="model-row__size">
+                  <span class="mono">3.8 MB</span>
+                  <i style="--size: 38%"></i>
+                </div>
+                <p class="model-row__out">478 点 + 表情系数</p>
+              </div>
+              <div class="model-row">
+                <div class="model-row__name">
+                  <span class="model-row__dot" aria-hidden="true"></span>
+                  <h3>hand_landmarker</h3>
+                  <span class="mono">HAND / FULL</span>
+                </div>
+                <div class="model-row__size">
+                  <span class="mono">7.8 MB</span>
+                  <i style="--size: 78%"></i>
+                </div>
+                <p class="model-row__out">21 点 × 2 手</p>
+              </div>
+              <div class="model-row">
+                <div class="model-row__name">
+                  <span class="model-row__dot" aria-hidden="true"></span>
+                  <h3>selfie_segmenter</h3>
+                  <span class="mono">SEGMENT / LITE</span>
+                </div>
+                <div class="model-row__size">
+                  <span class="mono">0.25 MB</span>
+                  <i style="--size: 8%"></i>
+                </div>
+                <p class="model-row__out">人像掩码</p>
+              </div>
+              <p class="registry__note">
                 体积取自 float16 版本。轻量模型适合持续视频流，完整模型适合对精度更敏感的单帧任务。
               </p>
             </div>
 
-            <aside class="studio">
-              <p class="eyebrow">MEDIAPIPE STUDIO</p>
-              <h3>在浏览器里，<br />把模型看透。</h3>
-              <ul class="studio__list">
-                <li>替换模型文件，观察关键点与掩码的变化</li>
-                <li>拖动置信度阈值，找到漏检与误检的平衡</li>
-                <li>在同一台设备上对比延迟与帧率</li>
-              </ul>
+            <aside class="bench" aria-label="MediaPipe Studio 参数预览">
+              <div class="bench__head">
+                <span class="mono">STUDIO / BENCH</span>
+                <span class="mono">PREVIEW</span>
+              </div>
+              <div class="bench__frame">
+                <img src="/sample-pose.jpg" alt="用于 Studio 参数预览的姿态照片" />
+                <svg
+                  class="bench__pose"
+                  id="bench-pose"
+                  viewBox="0 0 320 470"
+                  role="img"
+                  aria-label="参数预览中的姿态关键点"
+                ></svg>
+                <span class="bench__roi" aria-hidden="true"></span>
+                <span class="bench__mask" aria-hidden="true"></span>
+                <span class="bench__scan" aria-hidden="true"></span>
+                <div class="bench__overlay mono">
+                  <span id="bench-model">POSE_LANDMARKER_LITE</span>
+                  <span>33 PTS</span>
+                </div>
+              </div>
+              <div class="bench__controls">
+                <label class="check"
+                  ><input type="checkbox" id="layer-skeleton" checked /><span>SKELETON</span></label
+                >
+                <label class="check"
+                  ><input type="checkbox" id="layer-roi" checked /><span>ROI</span></label
+                >
+                <label class="check"
+                  ><input type="checkbox" id="layer-mask" /><span>MASK</span></label
+                >
+                <label class="range">
+                  <span class="mono">CONFIDENCE <output id="confidence-out">0.55</output></span>
+                  <input id="confidence" type="range" min="0" max="100" value="55" />
+                </label>
+              </div>
+              <p class="bench__note">
+                这是 Studio
+                的参数预览：切换图层或阈值，观察叠加结果如何变化。实时推理在上方演示中运行。
+              </p>
               <a
-                class="btn btn--lime"
+                class="btn btn--ink"
                 href="https://developers.google.com/edge/mediapipe/solutions/studio"
                 target="_blank"
                 rel="noreferrer"
@@ -596,74 +851,110 @@
             </aside>
           </div>
 
-          <p class="models__note">
+          <p class="section__note">
             本页演示使用
             <code>pose_landmarker_lite</code
-            >，模型随页面同源加载。首次启动时按需下载，进度直接显示在演示画面中央。
+            >，模型随页面同源加载。首次启动时按需下载，进度直接显示在演示画面下方。
           </p>
         </div>
       </section>
 
-      <section class="start" id="start">
+      <section class="section section--run" id="run" aria-labelledby="run-title">
         <div class="wrap">
-          <div class="section-head">
-            <p class="eyebrow">07 / GET STARTED</p>
-            <h2>从一行安装，<br />到一帧结果。</h2>
-            <p class="section-lead">
+          <header class="section__head">
+            <div class="section__index" aria-hidden="true"><span class="mono">05</span><i></i></div>
+            <div class="section__title">
+              <p class="kicker">RUN / FIRST FRAME</p>
+              <h2 id="run-title">从一行安装，<br />到一帧结果。</h2>
+            </div>
+            <p class="section__lead">
               选择熟悉的平台，拿到模型与任务实例。三个示例都指向同一个 Pose Landmarker，输出同一组
               33 个关键点。
             </p>
-          </div>
+          </header>
 
-          <div class="start__panel">
-            <div class="code-tabs" role="tablist" aria-label="平台代码示例">
-              <button
-                class="code-tab"
-                id="tab-web"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                aria-controls="panel-web"
-              >
-                Web
-              </button>
-              <button
-                class="code-tab"
-                id="tab-python"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="panel-python"
-                tabindex="-1"
-              >
-                Python
-              </button>
-              <button
-                class="code-tab"
-                id="tab-android"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="panel-android"
-                tabindex="-1"
-              >
-                Android
-              </button>
-              <span class="code-tabs__meta mono" id="tab-meta">@mediapipe/tasks-vision</span>
-            </div>
+          <div class="run__grid">
+            <ol class="run-steps" aria-label="开始步骤">
+              <li>
+                <span class="mono">01</span>
+                <div>
+                  <h3>安装运行时</h3>
+                  <code>pnpm add @mediapipe/tasks-vision</code>
+                </div>
+              </li>
+              <li>
+                <span class="mono">02</span>
+                <div>
+                  <h3>载入模型</h3>
+                  <code>pose_landmarker_lite.task</code>
+                </div>
+              </li>
+              <li>
+                <span class="mono">03</span>
+                <div>
+                  <h3>推入一帧</h3>
+                  <code>detectForVideo(video, ts)</code>
+                </div>
+              </li>
+              <li>
+                <span class="mono">04</span>
+                <div>
+                  <h3>读取 Packet</h3>
+                  <code>33 landmarks × 3</code>
+                </div>
+              </li>
+            </ol>
 
-            <div
-              class="code-panel"
-              id="panel-web"
-              role="tabpanel"
-              aria-labelledby="tab-web"
-              tabindex="0"
-            >
-              <div class="code-panel__head">
-                <span class="mono">pose.ts</span>
-                <button class="copy-btn mono" type="button" data-copy>复制代码</button>
+            <div class="terminal">
+              <div class="terminal__tabs" role="tablist" aria-label="平台代码示例">
+                <button
+                  class="code-tab"
+                  id="tab-web"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="panel-web"
+                >
+                  Web
+                </button>
+                <button
+                  class="code-tab"
+                  id="tab-python"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-python"
+                  tabindex="-1"
+                >
+                  Python
+                </button>
+                <button
+                  class="code-tab"
+                  id="tab-android"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-android"
+                  tabindex="-1"
+                >
+                  Android
+                </button>
+                <span class="mono terminal__meta" id="tab-meta">@mediapipe/tasks-vision</span>
               </div>
-              <pre><code><span class="c">// 载入本地运行时与姿态模型</span>
+
+              <div class="terminal__body">
+                <div
+                  class="code-panel"
+                  id="panel-web"
+                  role="tabpanel"
+                  aria-labelledby="tab-web"
+                  tabindex="0"
+                >
+                  <div class="code-panel__head">
+                    <span class="mono">pose.ts</span>
+                    <button class="copy-btn mono" type="button" data-copy>复制代码</button>
+                  </div>
+                  <pre><code><span class="c">// 载入本地运行时与姿态模型</span>
 import { FilesetResolver, PoseLandmarker } from "@mediapipe/tasks-vision";
 
 const vision = await FilesetResolver.forVisionTasks("/wasm");
@@ -678,21 +969,21 @@ const pose = await PoseLandmarker.createFromOptions(vision, {
 
 <span class="c">// 每一帧都会返回 33 个归一化关键点</span>
 const result = pose.detectForVideo(video, performance.now());</code></pre>
-            </div>
+                </div>
 
-            <div
-              class="code-panel"
-              id="panel-python"
-              role="tabpanel"
-              aria-labelledby="tab-python"
-              tabindex="0"
-              hidden
-            >
-              <div class="code-panel__head">
-                <span class="mono">pose.py</span>
-                <button class="copy-btn mono" type="button" data-copy>复制代码</button>
-              </div>
-              <pre><code>import mediapipe as mp
+                <div
+                  class="code-panel"
+                  id="panel-python"
+                  role="tabpanel"
+                  aria-labelledby="tab-python"
+                  tabindex="0"
+                  hidden
+                >
+                  <div class="code-panel__head">
+                    <span class="mono">pose.py</span>
+                    <button class="copy-btn mono" type="button" data-copy>复制代码</button>
+                  </div>
+                  <pre><code>import mediapipe as mp
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
@@ -707,21 +998,21 @@ options = vision.PoseLandmarkerOptions(
 
 with vision.PoseLandmarker.create_from_options(options) as pose:
     result = pose.detect_for_video(mp_image, timestamp_ms)</code></pre>
-            </div>
+                </div>
 
-            <div
-              class="code-panel"
-              id="panel-android"
-              role="tabpanel"
-              aria-labelledby="tab-android"
-              tabindex="0"
-              hidden
-            >
-              <div class="code-panel__head">
-                <span class="mono">PoseActivity.kt</span>
-                <button class="copy-btn mono" type="button" data-copy>复制代码</button>
-              </div>
-              <pre><code>val baseOptions = BaseOptions.builder()
+                <div
+                  class="code-panel"
+                  id="panel-android"
+                  role="tabpanel"
+                  aria-labelledby="tab-android"
+                  tabindex="0"
+                  hidden
+                >
+                  <div class="code-panel__head">
+                    <span class="mono">PoseActivity.kt</span>
+                    <button class="copy-btn mono" type="button" data-copy>复制代码</button>
+                  </div>
+                  <pre><code>val baseOptions = BaseOptions.builder()
   .setModelAssetPath("pose_landmarker_lite.task")
   .setDelegate(Delegate.GPU)
   .build()
@@ -736,10 +1027,25 @@ val options = PoseLandmarker.PoseLandmarkerOptions.builder()
     }
   }
   .build()</code></pre>
+                </div>
+              </div>
+
+              <div class="terminal__out">
+                <div class="terminal__out-head">
+                  <span class="mono">STREAM OUT / LANDMARK 0</span>
+                  <span class="mono" id="out-delegate">WAITING</span>
+                </div>
+                <pre id="landmark-out"><code>{
+  "x": 0.500,
+  "y": 0.124,
+  "z": -0.031,
+  "visibility": 0.997
+}</code></pre>
+              </div>
             </div>
           </div>
 
-          <div class="start__links">
+          <div class="run__links">
             <a
               class="text-link"
               href="https://developers.google.com/edge/mediapipe/solutions/"
@@ -778,24 +1084,19 @@ val options = PoseLandmarker.PoseLandmarkerOptions.builder()
         <div class="site-footer__top">
           <div class="site-footer__brand">
             <a class="brand brand--footer" href="#top" aria-label="回到顶部">
-              <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-                <path d="M5 25V9l7 8 4-11 4 11 7-8v16" />
-                <circle cx="5" cy="25" r="2.4" />
-                <circle cx="16" cy="6" r="2.4" />
-                <circle cx="27" cy="25" r="2.4" />
-              </svg>
-              <span class="brand__name">MediaPipe</span>
+              <svg class="brand__mark" aria-hidden="true"><use href="#mp-mark"></use></svg>
+              <span class="brand__word">MediaPipe</span>
             </a>
             <p>感知在设备上发生。<br />画面不必离开浏览器。</p>
           </div>
 
           <nav class="site-footer__col" aria-label="页面目录">
             <p class="mono">目录</p>
-            <a href="#pipeline">管线</a>
-            <a href="#demo">实时演示</a>
             <a href="#platforms">平台</a>
-            <a href="#tasks">任务</a>
+            <a href="#solutions">任务</a>
             <a href="#framework">Framework</a>
+            <a href="#models">模型</a>
+            <a href="#run">运行</a>
           </nav>
 
           <nav class="site-footer__col" aria-label="开发者资料">
@@ -850,6 +1151,10 @@ val options = PoseLandmarker.PoseLandmarkerOptions.builder()
           <p>MediaPipe 是 Google 的开源项目。此页面使用 Vite+ 构建，部署在 GitHub Pages。</p>
           <p class="mono">ON-DEVICE · REAL-TIME · PRIVATE</p>
         </div>
+
+        <svg class="site-footer__mark" aria-hidden="true" viewBox="0 0 24 24">
+          <use href="#mp-mark"></use>
+        </svg>
       </div>
     </footer>
 

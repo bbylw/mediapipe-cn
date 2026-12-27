@@ -23,6 +23,39 @@ export const taskCategories: TaskCategoryMeta[] = [
   { id: "retrieval", label: "检索", en: "Retrieval" },
 ];
 
+export const categoryStages: Record<TaskCategory, string[]> = {
+  vision: ["FRAME", "TENSOR", "MODEL", "RESULT"],
+  audio: ["AUDIO", "SPECTRUM", "MODEL", "LABELS"],
+  text: ["TEXT", "TOKENS", "MODEL", "VECTOR"],
+  genai: ["PROMPT", "TOKENS", "MODEL", "STREAM"],
+  decision: ["SIGNALS", "RULES", "ACTION"],
+  retrieval: ["QUERY", "EMBED", "INDEX", "DOCS"],
+};
+
+export const taskOutputs: Record<string, string> = {
+  "Face Detector": "BBOX + 6 KEYS",
+  "Face Landmarker": "478 PTS + BLENDSHAPES",
+  "Face Stylizer": "STYLIZED FACE",
+  "Gesture Recognizer": "GESTURE + 21 PTS",
+  "Hand Landmarker": "21 PTS × 2",
+  "Holistic Landmarker": "POSE + FACE + HANDS",
+  "Image Classifier": "LABEL + SCORE",
+  "Image Embedder": "EMBEDDING VECTOR",
+  "Image Segmenter": "SEMANTIC MASK",
+  "Interactive Segmenter": "MASK + SCORE",
+  "Object Detector": "BOXES + CLASSES",
+  "Pose Landmarker": "33 PTS × 3",
+  "Audio Classifier": "LABEL + SCORE",
+  "Audio Embedder": "AUDIO VECTOR",
+  "Text Classifier": "LABEL + SCORE",
+  "Text Embedder": "TEXT VECTOR",
+  "Language Detector": "LANG + SCORE",
+  "LLM Inference": "TOKEN STREAM",
+  "Image Generation": "IMAGE / LATENTS",
+  "Decision Maker": "ACTION + RULE",
+  "Semantic Retriever": "DOCS + SCORES",
+};
+
 export const tasks: TaskItem[] = [
   {
     name: "人脸检测",

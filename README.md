@@ -18,13 +18,14 @@ MediaPipe 是 Google 的跨平台端侧机器学习框架。它提供可直接�
 
 ## 站点内容
 
-- **实时演示**：使用 `@mediapipe/tasks-vision` 与 `pose_landmarker_lite`，从摄像头或本地图片得到 33 个姿态关键点，并在 Canvas 上叠加骨架。模型与 WebAssembly 运行时都在首次启动时按需加载，页面显示下载进度。
-- **处理管线**：从采集、预处理、推理、后处理到呈现，拆解一帧画面在端侧经过的五个阶段。
-- **平台矩阵**：Android、iOS、Web、Python、C++、桌面 GPU 与 NPU 的接入方式和运行路径。
-- **任务图谱**：Vision、Audio、Text、GenAI、Decision、Retrieval 六类任务与 21 个具体 solution。
-- **Framework**：Packet、Calculator、Graph 三个核心概念与一张姿态图示意。
-- **模型与 Studio**：常用模型的体积、输入输出与 Studio 的调试能力。
-- **快速开始**：Web、Python、Android 三段可复制的代码。
+站点以「数据包在图中流动」作为整页骨架：左侧运行轨迹、首屏实时管线、章节节点与纸面目录共同组成一条连续的数据流，而不是一组独立卡片。品牌标记、品牌青色 `#0097a7` 与等宽读数取自 MediaPipe 的官方图形语言；移动端把实时管线放在标题下方，先看到结果，再读说明。
+
+- **实时管线首屏**：使用 `@mediapipe/tasks-vision` 与 `pose_landmarker_lite`，以官方图形语言重建画面取景器。示例帧或摄像头画面直接进入节点管线，数据包沿采集、预处理、推理、后处理与渲染移动，33 个姿态关键点实时叠加，旁边同步显示延迟、FPS、分辨率与 delegate。
+- **部署拓扑**：Android、iOS、Web、Python、C++、桌面与边缘设备作为同一条总线的六个端口；切换 GPU、CPU、NPU 会高亮支持该 delegate 的路径。
+- **任务流目录**：Vision、Audio、Text、GenAI、Decision、Retrieval 六类任务与 21 个 solution。按类别筛选后，每一行展示任务、类别、图路径与输出。
+- **Framework 图**：可点选的 Camera、ImageToTensor、PoseLandmarker、LandmarkSmoothing、Renderer 节点；右侧检查器显示端口、职责与配置，Packet 剖面展示时间戳、流、负载与 delegate。
+- **模型与 Studio**：模型注册表按体积、输出与用途排列；Studio 工作台用示例帧预览骨架、ROI、掩码与置信度叠加，说明参数如何影响结果。
+- **快速开始**：Web、Python、Android 三段可复制的代码，右侧输出区读取演示中的真实首个关键点。
 
 演示中的摄像头画面与图片不会上传，模型和运行时均从同一来源加载；页面不接入第三方脚本、字体或分析服务。
 
@@ -118,8 +119,8 @@ pnpm preview     # 预览生产构建
 
 - `public/models/pose_landmarker_lite.task`：5.8 MB 的姿态模型，页面首次运行演示时用 `fetch` 读取并显示进度。
 - WebAssembly 运行时由 `@mediapipe/tasks-vision` 提供，构建时作为独立资源输出，同样只在演示启动后加载。
-- `public/sample-pose.jpg`：示例图片，方便在没有摄像头权限时体验。
-- 摄像头需要 HTTPS 或 localhost；推理需要 WebAssembly 与 WebGL。GPU delegate 不可用时会尝试 CPU。
+- `public/sample-pose.jpg`：示例图片，页面在允许自动运行时直接用它启动首屏管线，也可在无摄像头权限时手动使用。
+- 摄像头需要 HTTPS 或 localhost；推理需要 WebAssembly 与 WebGL。缺少 WebGL 会阻止推理并显示说明；GPU delegate 初始化失败时会尝试 CPU。
 
 页面遵循 `prefers-reduced-motion`，为键盘操作提供可见焦点，并在摄像头权限被拒、设备没有摄像头或浏览器缺少 WebGL 时给出对应的降级说明。
 
@@ -153,8 +154,8 @@ https://mediapipe.ndjp.net/
 ├── src/
 │   ├── data.ts          # 任务分类与 solution 数据
 │   ├── demo.ts          # 摄像头、图片与姿态推理
-│   ├── hero.ts          # 首屏姿态图
-│   ├── main.ts          # 导航、筛选、代码标签与复制
+│   ├── hero.ts          # Studio 工作台的姿态图叠加
+│   ├── main.ts          # 导航、筛选、图检查器、Studio 控件与代码标签
 │   ├── pose-data.ts     # 33 个姿态关键点与连线
 │   ├── style.css
 │   └── vite-env.d.ts
