@@ -694,6 +694,8 @@ export class PoseDemo {
     } catch (error) {
       if (token !== this.actionToken) return;
       this.mode = "idle";
+      this.currentImage = null;
+      this.lastResult = null;
       this.clearCanvas();
       this.showIdle(true);
       if (error instanceof DemoError && error.code === "IMAGE_DECODE_FAILED") {
